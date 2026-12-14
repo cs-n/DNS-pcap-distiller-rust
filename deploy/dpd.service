@@ -1,0 +1,34 @@
+[Unit]
+Description=DNS pcap distiller (DNSAuth log producer)
+Documentation=file:///usr/local/share/doc/dpd/
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=dpd
+Group=dpd
+ExecStart=/usr/local/bin/dpd --config /etc/dpd/dpd.yaml
+Restart=on-failure
+RestartSec=5s
+TimeoutStopSec=15s
+KillSignal=SIGTERM
+
+# Capture needs raw sockets; promiscuous mode may need NET_ADMIN.
+AmbientCapabilities=CAP_NET_RAW CAP_NET_ADMIN
+CapabilityBoundingSet=CAP_NET_RAW CAP_NET_ADMIN
+NoNewPrivileges=true
+
+# Filesystem hardening. Runtime dirs must be on the same filesystem (see
+# docs/DEPLOYMENT.md §7); keep both under /var/lib/dpd.
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/var/lib/dpd
+UMask=0027
+
+LimitNOFILE=65536
+Nice=-5
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,40 @@
+# Example production configuration for dpd.
+# Keys are camelCase. See docs/CONFIGURATION.md for the full key reference.
+
+distiller:
+  intf: eth0                 # capture interface; "any" where the platform supports it
+  snaplen: 65535
+  promiscuous: true
+
+  hostname: ""               # empty => os hostname (FQDN as reported)
+  legacyShortHost: false     # true => truncate at first "." (legacy behavior only)
+  utc: true                  # production MUST use UTC
+  tz: UTC                    # only used when utc: false
+
+  gzip: true                 # finalize as .dmp.gz
+  rotation: 60s              # one file per minute in production
+  shutdownDrain: 2s          # SIGTERM drain budget before finalizing
+
+  filename:
+    granularity: minute      # minute | second (second is diagnostics-only)
+
+  directory:
+    temp: /var/lib/dpd/tmp   # same filesystem as data
+    data: /var/lib/dpd/data
+    create: false            # true => mkdir -p at startup (0750)
+
+  queue:
+    maxSize: 20000
+    maxBytes: 134217728      # 128 MiB
+    statsInterval: 1s
+
+  tcp:
+    reassemble: true
+    maxFlows: 4096
+    maxBytesPerFlow: 131072
+    maxPendingPerFlow: 65536
+    idleTimeout: 60s
+
+logging:
+  level: info                # debug | info | warn | error
+  format: text               # text | json
